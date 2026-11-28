@@ -257,3 +257,54 @@ Se cuenta una operación por cada venta que visita `totalVendido` y `totalPorCiu
 
 Los resultados coinciden con la predicción: al multiplicar `n` por 10, las operaciones de `totalVendido`, `ventaMayor` y `totalPorCiudad` también se multiplican por 10. Las tres funciones son `O(n)`; el factor 2 de `ventaMayor` no cambia su clase de crecimiento. `primeraVenta` mantiene una operación con todos los tamaños, por lo que es `O(1)`. La medición cuenta visitas y comparaciones según la convención declarada en la tabla de predicción; no mide segundos.
 
+### MiniReto 6 — El reporte que se volvió lento
+
+La función `clientesRecurrentes` compara cada venta con las que aparecen después y devuelve una sola vez cada código de cliente que se repite.
+
+#### Traza con cinco ventas
+
+Clientes de ejemplo: `[C01, C02, C01, C03, C02]`. Cada pareja de posiciones se compara una vez.
+
+| Índice `i` | Índices `j` comparados | Comparaciones de esa vuelta | Acumulado |
+| ---: | --- | ---: | ---: |
+| 0 | 1, 2, 3, 4 | 4 | 4 |
+| 1 | 2, 3, 4 | 3 | 7 |
+| 2 | 3, 4 | 2 | 9 |
+| 3 | 4 | 1 | 10 |
+| 4 | Ninguno | 0 | 10 |
+
+La función devuelve `[C01, C02]`. En general, compara `n × (n − 1) / 2` parejas; el crecimiento es cuadrático, `O(n²)`.
+
+#### Resultados de tiempo
+
+Mediciones con historiales generados. Los tiempos se registran en milisegundos.
+
+| `n` | Tiempo medido |
+| ---: | ---: |
+| 1.000 | 17,858 ms |
+| 2.000 | 60,702 ms |
+| 4.000 | 172,341 ms |
+| 8.000 | 754,502 ms |
+| 16.000 | 3.405,059 ms |
+
+Los factores observados al duplicar `n` fueron aproximadamente 3,4; 2,8; 4,4 y 4,5. La variación depende de la ejecución, pero el aumento se aproxima al patrón cuadrático: duplicar la entrada multiplica el trabajo por cerca de cuatro.
+
+#### Proyecciones
+
+Usando la medición de 16.000 ventas y el crecimiento `O(n²)`:
+
+| Tamaño | Factor frente a 16.000 | Tiempo estimado |
+| ---: | ---: | ---: |
+| 100.000 | `(100.000 / 16.000)²` | 133,01 s (aprox. 2 min 13 s) |
+| 1.000.000 | `(1.000.000 / 16.000)²` | 221,68 min (aprox. 3 h 42 min) |
+
+No se ejecutaron 100.000 ventas porque la estimación supera el límite de dos minutos indicado para la prueba. La proyección de un millón se calcula a partir del tiempo medido para 16.000 ventas.
+
+#### Costo de `includes`
+
+`recurrentes.includes(cliente)` también puede recorrer el arreglo `recurrentes`. En esta función solo se consulta después de encontrar dos ventas del mismo cliente, por el cortocircuito de `&&`; añade trabajo a la búsqueda, pero la función mantiene crecimiento cuadrático. Si esa búsqueda se ejecutara en cada pareja, sin la condición previa, el costo podría llegar a `O(n³)`.
+
+#### Conclusión para el negocio
+
+El reporte compara cada compra con las que vienen después para encontrar clientes que repiten. Cuando se duplica el historial, el trabajo crece cerca de cuatro veces. Por eso una operación que responde rápido con pocas ventas puede tardar varios minutos cuando el historial anual aumenta; antes de conectarla al marketplace necesita una estrategia que evite repetir comparaciones.
+

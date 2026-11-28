@@ -1,5 +1,6 @@
 const ventas = require("./datos");
 const analitica = require("./analitica");
+const { clientesRecurrentes } = require("./recurrentes");
 
 const ciudades = ["Medellín", "Bogotá", "Cali", "Pereira"];
 const comparaciones = [
@@ -78,6 +79,11 @@ const verificacionesAdicionales = [
   [
     "ventasDelDia sin ventas",
     ventasDiaVacio.length === 0 && analitica.ticketPromedio(ventasDiaVacio) === 0,
+  ],
+  [
+    "clientesRecurrentes con la muestra del Día 1",
+    JSON.stringify(clientesRecurrentes(ventas)) ===
+      JSON.stringify(["C01", "C02", "C03"]),
   ],
 ];
 

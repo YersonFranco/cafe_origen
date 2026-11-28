@@ -34,6 +34,12 @@ Para generar historiales de prueba y comparar el crecimiento de las operaciones:
 node src/medir.js
 ```
 
+Para analizar clientes recurrentes y medir su tiempo de ejecución:
+
+```bash
+node src/medirRecurrentes.js
+```
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades salieron?
@@ -41,6 +47,7 @@ node src/medir.js
 - ¿Cuánto se vendió en cada ciudad y cuántas unidades se vendieron de cada producto?
 - ¿Qué tres productos generaron más ingresos?
 - ¿Cómo se comportó un día con ventas y un día sin ventas?
+- ¿Qué clientes realizaron compras más de una vez?
 
 ## Estructura
 
@@ -52,7 +59,9 @@ src/
   generador.js
   instrumentadas.js
   medir.js
+  medirRecurrentes.js
   reporte.js
+  recurrentes.js
   verificar.js
 bitacora.md
 README.md
