@@ -67,6 +67,75 @@ function ventasPorCiudad(ventas, ciudad) {
   return total;
 }
 
+function totalVendidoM(ventas) {
+  return ventas
+    .map((venta) => valorVenta(venta))
+    .reduce((total, valor) => total + valor, 0);
+}
+
+function unidadesVendidasM(ventas) {
+  return ventas
+    .map((venta) => venta.cantidad)
+    .reduce((total, unidades) => total + unidades, 0);
+}
+
+function ventasPorCiudadM(ventas, ciudad) {
+  const ciudadBuscada = ciudad.trim().toLowerCase();
+
+  return ventas
+    .filter((venta) => venta.ciudad.trim().toLowerCase() === ciudadBuscada)
+    .reduce((total, venta) => total + valorVenta(venta), 0);
+}
+
+function totalPorCiudad(ventas) {
+  return ventas.reduce((totales, venta) => {
+    const ciudadNormalizada = venta.ciudad.trim().toLowerCase();
+    const ciudad =
+      ciudadNormalizada.charAt(0).toUpperCase() + ciudadNormalizada.slice(1);
+
+    if (!Object.prototype.hasOwnProperty.call(totales, ciudad)) {
+      totales[ciudad] = 0;
+    }
+
+    totales[ciudad] += valorVenta(venta);
+    return totales;
+  }, {});
+}
+
+function unidadesPorProducto(ventas) {
+  return ventas.reduce((unidades, venta) => {
+    const producto = venta.producto;
+
+    if (!Object.prototype.hasOwnProperty.call(unidades, producto)) {
+      unidades[producto] = 0;
+    }
+
+    unidades[producto] += venta.cantidad;
+    return unidades;
+  }, {});
+}
+
+function topProductosPorValor(ventas, k) {
+  const totalesPorProducto = ventas.reduce((totales, venta) => {
+    const producto = venta.producto;
+
+    if (!Object.prototype.hasOwnProperty.call(totales, producto)) {
+      totales[producto] = 0;
+    }
+
+    totales[producto] += valorVenta(venta);
+    return totales;
+  }, {});
+
+  if (k <= 0) {
+    return [];
+  }
+
+  return [...Object.entries(totalesPorProducto)]
+    .sort(([, valorA], [, valorB]) => valorB - valorA)
+    .slice(0, k);
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -74,4 +143,10 @@ module.exports = {
   ventaMayor,
   ticketPromedio,
   ventasPorCiudad,
+  totalVendidoM,
+  unidadesVendidasM,
+  ventasPorCiudadM,
+  totalPorCiudad,
+  unidadesPorProducto,
+  topProductosPorValor,
 };

@@ -149,3 +149,34 @@ Para `ventasPorCiudad`, la ciudad consultada en estas comprobaciones es `"Medell
 
 `ticketPromedio` usa 11 ventas válidas en la muestra: `985.000 ÷ 11 = 89.545,45`. La venta 8, cuya cantidad es 0, no se cuenta en el denominador.
 
+## MiniReto 3 — Del ciclo al método
+
+### Equivalencia entre ciclos y métodos
+
+| Indicador | Versión con ciclo | Versión con métodos | Resultado con la muestra |
+| --- | --- | --- | ---: |
+| Total vendido | `totalVendido` | `totalVendidoM` | `985.000` |
+| Unidades vendidas | `unidadesVendidas` | `unidadesVendidasM` | `21` |
+| Ventas por ciudad | `ventasPorCiudad` | `ventasPorCiudadM` | Medellín: `356.000`; Bogotá: `276.000`; Cali: `185.000`; Pereira: `168.000` |
+
+### Preguntas sobre las colecciones
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+| --- | --- | --- | --- | --- | --- |
+| `totalVendidoM` | Todas las ventas. | Nada. | Cada venta se convierte en su valor (`cantidad × precio`) con `map`. | Los valores con `reduce`, iniciado en `0`. | No agrupa. |
+| `unidadesVendidasM` | Todas las ventas. | Nada. | Cada venta se convierte en su cantidad con `map`. | Las cantidades con `reduce`, iniciado en `0`. | No agrupa. |
+| `ventasPorCiudadM` | Las ventas para seleccionar las de la ciudad consultada. | Ciudad normalizada con `trim()` y `toLowerCase()`. | Cada venta coincidente aporta `cantidad × precio`. | Los valores coincidentes con `reduce`, iniciado en `0`. | No agrupa; calcula una ciudad por llamada. |
+| `totalPorCiudad` | Todas las ventas. | Nada. | El nombre de ciudad se normaliza y se presenta con inicial mayúscula. | El valor de venta en la clave de su ciudad. | Usa un objeto cuyas claves son las ciudades. |
+| `unidadesPorProducto` | Todas las ventas. | Nada. | El nombre de cada producto se usa como clave. | La cantidad en la clave del producto. | Usa un objeto cuyas claves son los productos. |
+| `topProductosPorValor` | Todas las ventas. | Conserva los primeros `k` después de ordenar por valor descendente. | Convierte los totales agrupados en pares `[producto, valor]` mediante `Object.entries`. | El valor vendido por producto durante la agrupación. | Agrupa por producto; luego ordena los pares y selecciona el top `k`. |
+
+### Resultados de agrupación y ranking
+
+`totalPorCiudad` devuelve cuatro grupos: Medellín (`356.000`), Bogotá (`276.000`), Cali (`185.000`) y Pereira (`168.000`). Las variantes de escritura `medellín ` y `Bogotá ` se integran con sus ciudades respectivas.
+
+`unidadesPorProducto` devuelve: Origen Huila 500 g (`7`), Origen Nariño 250 g (`6`), Prensa francesa (`2`), Origen Sierra 500 g (`5`) y Molino manual (`1`).
+
+`topProductosPorValor(ventas, 3)` devuelve, de mayor a menor: Origen Huila 500 g (`294.000`), Origen Sierra 500 g (`225.000`) y Prensa francesa (`190.000`). El ordenamiento opera sobre una copia de los pares, así que `ventas` conserva su orden original.
+
+`src/verificar.js` compara los indicadores implementados con ciclos y métodos para la muestra y las cuatro ciudades. También comprueba los totales agrupados, el top 3 y que el arreglo de ventas no cambie de orden.
+
