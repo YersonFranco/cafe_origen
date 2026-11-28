@@ -16,7 +16,7 @@ node src/explorar.js
 
 El script muestra la cantidad de registros, el primero y el último, el producto de la venta en el índice 4, las ciudades entre corchetes y la tabla completa.
 
-Para comparar las versiones con ciclos y métodos y revisar las agrupaciones:
+Para comparar las versiones con ciclos y métodos, validar las agrupaciones y probar los recorridos de 10.000 ventas:
 
 ```bash
 node src/verificar.js
@@ -48,6 +48,7 @@ node src/medirRecurrentes.js
 - ¿Qué tres productos generaron más ingresos?
 - ¿Cómo se comportó un día con ventas y un día sin ventas?
 - ¿Qué clientes realizaron compras más de una vez?
+- ¿Qué memoria adicional requieren las versiones encadenada y de una pasada para consultar una ciudad?
 
 ## Estructura
 

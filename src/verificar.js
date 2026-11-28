@@ -1,6 +1,7 @@
 const ventas = require("./datos");
 const analitica = require("./analitica");
 const { clientesRecurrentes } = require("./recurrentes");
+const { generarVentas } = require("./generador");
 
 const ciudades = ["Medellín", "Bogotá", "Cali", "Pereira"];
 const comparaciones = [
@@ -63,6 +64,16 @@ const resultadoTop = JSON.stringify(analitica.topProductosPorValor(ventas, 3));
 const ordenConservado = JSON.stringify(ventas) === ventasAntes;
 const ventasDiaConDatos = analitica.ventasDelDia(ventas, "2026-09-05");
 const ventasDiaVacio = analitica.ventasDelDia(ventas, "2026-09-07");
+const ventasGeneradas = generarVentas(10000);
+const ventasGeneradasAntes = JSON.stringify(ventasGeneradas);
+const totalCadena = analitica.totalCiudadCadena(
+  ventasGeneradas,
+  "Medellín",
+);
+const totalUnaPasada = analitica.totalCiudadUnaPasada(
+  ventasGeneradas,
+  "Medellín",
+);
 
 const verificacionesAdicionales = [
   [
@@ -84,6 +95,14 @@ const verificacionesAdicionales = [
     "clientesRecurrentes con la muestra del Día 1",
     JSON.stringify(clientesRecurrentes(ventas)) ===
       JSON.stringify(["C01", "C02", "C03"]),
+  ],
+  [
+    "totalCiudadCadena y totalCiudadUnaPasada (10.000 ventas)",
+    totalCadena === totalUnaPasada,
+  ],
+  [
+    "orden de ventas generadas conservado",
+    JSON.stringify(ventasGeneradas) === ventasGeneradasAntes,
   ],
 ];
 

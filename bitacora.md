@@ -308,3 +308,45 @@ No se ejecutaron 100.000 ventas porque la estimación supera el límite de dos m
 
 El reporte compara cada compra con las que vienen después para encontrar clientes que repiten. Cuando se duplica el historial, el trabajo crece cerca de cuatro veces. Por eso una operación que responde rápido con pocas ventas puede tardar varios minutos cuando el historial anual aumenta; antes de conectarla al marketplace necesita una estrategia que evite repetir comparaciones.
 
+### MiniReto 7 — Tiempo, memoria y cadenas de métodos
+
+#### Versiones de total por ciudad
+
+`totalCiudadCadena(ventas, ciudad)` normaliza con `map`, selecciona la ciudad con `filter`, calcula el valor con otro `map` y suma con `reduce`. Crea tres arreglos: el primero con las ventas normalizadas, el segundo con las coincidencias y el tercero con sus valores.
+
+`totalCiudadUnaPasada(ventas, ciudad)` recorre las ventas con `for...of`, compara la ciudad normalizada y acumula el valor en una variable. No crea arreglos intermedios.
+
+| Versión | Recorridos de la cadena | Arreglos nuevos | Complejidad temporal | Complejidad espacial |
+| --- | ---: | ---: | --- | --- |
+| `totalCiudadCadena` | 4 (`map`, `filter`, `map`, `reduce`; hasta `n` elementos en cada paso) | 3 | `O(4n)`, se simplifica a `O(n)` | `O(n)` |
+| `totalCiudadUnaPasada` | 1 | 0 | `O(n)` | `O(1)` |
+
+La verificación con 10.000 ventas generadas confirmó que ambas funciones devuelven el mismo total para Medellín. También confirmó que el arreglo mantiene su orden después de las llamadas.
+
+#### Complejidad espacial del motor
+
+En las agrupaciones, `c` representa el número de ciudades distintas, `p` el de productos distintos, `m` las ventas que cumplen un filtro y `r` los clientes recurrentes encontrados. Estas cantidades no superan `n`, el número de ventas.
+
+| Función | Tiempo | Memoria adicional | Justificación |
+| --- | --- | --- | --- |
+| `valorVenta` | `O(1)` | `O(1)` | Calcula un producto y devuelve un número. |
+| `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad` | `O(n)` | `O(1)` | Recorren con ciclos y guardan acumuladores o un registro máximo. |
+| `totalVendidoM`, `unidadesVendidasM` | `O(n)` | `O(n)` | `map` crea un arreglo proporcional a las ventas; `reduce` devuelve un escalar. |
+| `ventasPorCiudadM` | `O(n)` | `O(n)` | `filter` crea un arreglo de coincidencias, que en el peor caso puede tener `n` ventas. |
+| `totalCiudadCadena` | `O(n)` | `O(n)` | Crea tres arreglos intermedios de hasta `n` elementos. |
+| `totalCiudadUnaPasada` | `O(n)` | `O(1)` | Solo conserva la ciudad consultada y el acumulador. |
+| `totalPorCiudad`, `totalPorCiudadInstrumentado` | `O(n)` | `O(c)`; peor caso `O(n)` | El objeto conserva un total por cada ciudad distinta; con cuatro ciudades es constante respecto a `n`. |
+| `unidadesPorProducto` | `O(n)` | `O(p)`; peor caso `O(n)` | El diccionario guarda una entrada por producto distinto; el catálogo actual tiene cinco. |
+| `topProductosPorValor` | `O(n + p log p)` | `O(p)`; peor caso `O(n)` | Agrupa por producto y ordena una copia de los pares. |
+| `ventasDelDia` | `O(n)` | `O(m)`; peor caso `O(n)` | `filter` devuelve las ventas de la fecha solicitada. |
+| `clientesRecurrentes` | `O(n²)` | `O(r)`; peor caso `O(n)` | Conserva los códigos de clientes que se repiten. |
+| `generarVentas` | `O(n)` | `O(n)` | Construye y devuelve `n` registros. |
+| `totalVendidoInstrumentado`, `ventaMayorInstrumentada` | `O(n)` | `O(1)` | Recorren las ventas y modifican el contador recibido. |
+| `primeraVentaInstrumentada`, `enteroAleatorio`, `instrumentadas.valorVenta` | `O(1)` | `O(1)` | Acceden a un índice, seleccionan un entero o calculan un valor. |
+| `medirTiempo` | `O(n²)` | `O(n)` | Genera las ventas y ejecuta `clientesRecurrentes`; el historial ocupa espacio lineal. |
+| `contarOperaciones` | La de la función recibida | `O(1)` adicional | Inicializa un contador y delega el recorrido a la función instrumentada. |
+| `formatearPesos` | `O(1)` | `O(1)` | Formatea un único valor monetario. |
+| `mostrarResumenDia` | `O(n)` | `O(m)`; peor caso `O(n)` | Filtra las ventas del día y analiza el subconjunto resultante. |
+
+`O(4n)` se simplifica a `O(n)` porque Big O omite factores constantes. Ambas versiones recorren la entrada en tiempo lineal, pero la cadena conserva arreglos proporcionales al tamaño de los datos, mientras que la versión de una pasada utiliza memoria constante. Para consultas por ciudad en un servidor con memoria limitada, se elige `totalCiudadUnaPasada`; `totalCiudadCadena` se conserva para comparar legibilidad y recursos. El reporte general sigue usando `totalPorCiudad`, que agrupa todas las ciudades en una sola pasada.
+
