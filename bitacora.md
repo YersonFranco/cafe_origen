@@ -180,3 +180,54 @@ Para `ventasPorCiudad`, la ciudad consultada en estas comprobaciones es `"Medell
 
 `src/verificar.js` compara los indicadores implementados con ciclos y métodos para la muestra y las cuatro ciudades. También comprueba los totales agrupados, el top 3 y que el arreglo de ventas no cambie de orden.
 
+## MiniReto 4 — Analítica v0.1: el primer reporte
+
+### Errores reportados y depuración
+
+**1. Bogotá aparece dos veces en el reporte**
+
+- **Síntoma:** el reporte muestra dos grupos para Bogotá.
+- **Entrada que lo produce:** las ciudades de las ventas 2, 6, 7 y 12 incluyen `"Bogotá"` y `"Bogotá "`.
+- **Hipótesis:** la agrupación usa el texto original como clave y considera distintos los nombres con espacios finales.
+- **Prueba realizada:** la agrupación con la cadena original produce dos claves distintas:
+
+  ```js
+  const gruposSinNormalizar = ventas.reduce((grupos, venta) => {
+    const ciudad = venta.ciudad;
+    grupos[ciudad] = (grupos[ciudad] || 0) + valorVenta(venta);
+    return grupos;
+  }, {});
+
+  Object.keys(gruposSinNormalizar).filter(
+    (ciudad) => ciudad.trim().toLowerCase() === "bogotá",
+  );
+  // ["Bogotá", "Bogotá "]
+  ```
+
+  Con `totalPorCiudad(ventas)`, el resultado tiene cuatro ciudades y una sola clave `Bogotá`, con total de `276.000`.
+- **Causa:** los espacios sobrantes hacen que dos cadenas que representan la misma ciudad se conviertan en claves distintas.
+- **Corrección:** `totalPorCiudad` quita espacios externos con `trim()`, normaliza el texto para agrupar y presenta una sola etiqueta legible. La verificación confirma cuatro grupos y ningún duplicado.
+
+**2. El ticket promedio de un día sin ventas da `NaN`**
+
+- **Síntoma:** el promedio del día sin ventas no es un número.
+- **Entrada que lo produce:** `ventasDelDia(ventas, "2026-09-07")` devuelve un arreglo vacío.
+- **Hipótesis:** el cálculo divide el total entre la cantidad de ventas del día, que es cero.
+- **Prueba realizada:** para el arreglo vacío, el total es `0` y la cantidad de ventas es `0`; la división `0 / 0` produce `NaN`. Con el mismo arreglo, `ticketPromedio` devuelve `0`:
+
+  ```js
+  const ventasVacias = ventasDelDia(ventas, "2026-09-07");
+  const total = ventasVacias.reduce(
+    (acumulado, venta) => acumulado + valorVenta(venta),
+    0,
+  );
+  Number.isNaN(total / ventasVacias.length); // true
+  ticketPromedio(ventasVacias); // 0
+  ```
+- **Causa:** el cálculo no contempla el caso en que no hay transacciones válidas para el denominador.
+- **Corrección:** `ticketPromedio` cuenta únicamente ventas con cantidad mayor que cero y devuelve `0` si no hay ventas válidas. El reporte muestra “Sin ventas registradas” y valores en cero para el 7 de septiembre de 2026.
+
+### Reporte integrado
+
+`src/reporte.js` presenta el resumen general, las ventas por ciudad, las unidades por producto y el top 3 de productos por valor. También compara el 5 de septiembre de 2026, que tiene ventas, con el 7 de septiembre, que no tiene ventas. Los valores monetarios se muestran con formato colombiano mediante `toLocaleString("es-CO")`.
+

@@ -22,6 +22,20 @@ Para comparar las versiones con ciclos y métodos y revisar las agrupaciones:
 node src/verificar.js
 ```
 
+Para generar el reporte integrado de negocio:
+
+```bash
+node src/reporte.js
+```
+
+## Preguntas que responde
+
+- ¿Cuánto se vendió y cuántas unidades salieron?
+- ¿Cuál fue la venta de mayor valor y cuál fue el ticket promedio?
+- ¿Cuánto se vendió en cada ciudad y cuántas unidades se vendieron de cada producto?
+- ¿Qué tres productos generaron más ingresos?
+- ¿Cómo se comportó un día con ventas y un día sin ventas?
+
 ## Estructura
 
 ```text

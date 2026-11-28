@@ -60,6 +60,8 @@ const resultadoUnidades = JSON.stringify(
 );
 const resultadoTop = JSON.stringify(analitica.topProductosPorValor(ventas, 3));
 const ordenConservado = JSON.stringify(ventas) === ventasAntes;
+const ventasDiaConDatos = analitica.ventasDelDia(ventas, "2026-09-05");
+const ventasDiaVacio = analitica.ventasDelDia(ventas, "2026-09-07");
 
 const verificacionesAdicionales = [
   [
@@ -72,6 +74,11 @@ const verificacionesAdicionales = [
   ],
   ["topProductosPorValor", resultadoTop === JSON.stringify(topEsperado)],
   ["orden original de ventas", ordenConservado],
+  ["ventasDelDia con ventas", ventasDiaConDatos.length === 2],
+  [
+    "ventasDelDia sin ventas",
+    ventasDiaVacio.length === 0 && analitica.ticketPromedio(ventasDiaVacio) === 0,
+  ],
 ];
 
 for (const [nombre, correcto] of verificacionesAdicionales) {
