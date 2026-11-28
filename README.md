@@ -28,6 +28,12 @@ Para generar el reporte integrado de negocio:
 node src/reporte.js
 ```
 
+Para generar historiales de prueba y comparar el crecimiento de las operaciones:
+
+```bash
+node src/medir.js
+```
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades salieron?
@@ -43,6 +49,10 @@ src/
   analitica.js
   datos.js
   explorar.js
+  generador.js
+  instrumentadas.js
+  medir.js
+  reporte.js
   verificar.js
 bitacora.md
 README.md

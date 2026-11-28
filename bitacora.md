@@ -231,3 +231,29 @@ Para `ventasPorCiudad`, la ciudad consultada en estas comprobaciones es `"Medell
 
 `src/reporte.js` presenta el resumen general, las ventas por ciudad, las unidades por producto y el top 3 de productos por valor. También compara el 5 de septiembre de 2026, que tiene ventas, con el 7 de septiembre, que no tiene ventas. Los valores monetarios se muestran con formato colombiano mediante `toLocaleString("es-CO")`.
 
+## Día 2 — Análisis de algoritmos y Big O
+
+### MiniReto 5 — Predicción antes de medir
+
+Se cuenta una operación por cada venta que visita `totalVendido` y `totalPorCiudad`. Para `ventaMayor` se cuentan dos: la visita y la comparación del máximo. `primeraVenta` cuenta una consulta al índice cero.
+
+| Función | Predicción de operaciones | Si `n` se multiplica por 10 |
+| --- | --- | --- |
+| `totalVendido` | `n` | Las operaciones se multiplican por 10; crecimiento `O(n)`. |
+| `ventaMayor` | `2n` | Las operaciones se multiplican por 10; crecimiento `O(n)`. |
+| `totalPorCiudad` | `n` | Las operaciones se multiplican por 10; crecimiento `O(n)`. |
+| `primeraVenta` | `1` | Las operaciones no cambian; crecimiento `O(1)`. |
+
+### Medición de operaciones
+
+`generarVentas(n)` crea exactamente `n` registros con los campos del historial de Café Origen. La cantidad está entre 1 y 5, y los productos, sus precios y las ciudades se eligen de listas fijas. El identificador de cliente se genera entre 1 y `n / 3` (con un mínimo de un cliente).
+
+| `n` | `totalVendido` | `ventaMayor` | `totalPorCiudad` | `primeraVenta` |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 100 | 200 | 100 | 1 |
+| 1.000 | 1.000 | 2.000 | 1.000 | 1 |
+| 10.000 | 10.000 | 20.000 | 10.000 | 1 |
+| 100.000 | 100.000 | 200.000 | 100.000 | 1 |
+
+Los resultados coinciden con la predicción: al multiplicar `n` por 10, las operaciones de `totalVendido`, `ventaMayor` y `totalPorCiudad` también se multiplican por 10. Las tres funciones son `O(n)`; el factor 2 de `ventaMayor` no cambia su clase de crecimiento. `primeraVenta` mantiene una operación con todos los tamaños, por lo que es `O(1)`. La medición cuenta visitas y comparaciones según la convención declarada en la tabla de predicción; no mide segundos.
+
