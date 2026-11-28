@@ -350,3 +350,9 @@ En las agrupaciones, `c` representa el número de ciudades distintas, `p` el de 
 
 `O(4n)` se simplifica a `O(n)` porque Big O omite factores constantes. Ambas versiones recorren la entrada en tiempo lineal, pero la cadena conserva arreglos proporcionales al tamaño de los datos, mientras que la versión de una pasada utiliza memoria constante. Para consultas por ciudad en un servidor con memoria limitada, se elige `totalCiudadUnaPasada`; `totalCiudadCadena` se conserva para comparar legibilidad y recursos. El reporte general sigue usando `totalPorCiudad`, que agrupa todas las ciudades en una sola pasada.
 
+### MiniReto 8 — Informe de rendimiento v0.2
+
+`RENDIMIENTO.md` clasifica las funciones del motor en tiempo y espacio y justifica cada clase según sus recorridos, arreglos intermedios, diccionarios y ciclos anidados. Las mediciones de las funciones de negocio se hicieron con 10.000 ventas generadas; las proyecciones a un millón escalan las medianas de tres ejecuciones según su complejidad.
+
+El mayor riesgo es `clientesRecurrentes`, con una proyección cercana a 200,58 minutos para un millón de ventas. El plan propone guardar clientes vistos y recurrentes en `Set` para evitar volver a comparar todas las ventas; esa optimización queda para la sesión siguiente.
+

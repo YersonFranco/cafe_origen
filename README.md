@@ -1,6 +1,6 @@
 # Café Origen — Motor de analítica
 
-Proyecto de Algoritmia 2 que analiza una muestra de 12 ventas de Café Origen mediante ciclos y métodos de arreglos. Calcula indicadores básicos, agrupa ventas por ciudad y producto, y genera un ranking de productos por valor vendido.
+Proyecto de Algoritmia 2 que analiza una muestra de ventas de Café Origen mediante ciclos y métodos de arreglos. Calcula indicadores básicos, agrupa ventas por ciudad y producto, genera rankings y documenta el rendimiento del motor.
 
 ## Requisitos
 
@@ -49,6 +49,7 @@ node src/medirRecurrentes.js
 - ¿Cómo se comportó un día con ventas y un día sin ventas?
 - ¿Qué clientes realizaron compras más de una vez?
 - ¿Qué memoria adicional requieren las versiones encadenada y de una pasada para consultar una ciudad?
+- ¿Cómo crecen el tiempo y la memoria de las funciones cuando aumenta el historial?
 
 ## Estructura
 
@@ -66,6 +67,7 @@ src/
   verificar.js
 bitacora.md
 README.md
+RENDIMIENTO.md
 ```
 
-Los datos de `src/datos.js` se mantienen tal como aparecen en la muestra, incluidos los espacios sobrantes en algunas ciudades y la venta con cantidad cero. Las decisiones de tratamiento están documentadas en `bitacora.md`.
+Los datos de `src/datos.js` se mantienen tal como aparecen en la muestra, incluidos los espacios sobrantes en algunas ciudades y la venta con cantidad cero. Las decisiones de tratamiento están documentadas en `bitacora.md`; la clasificación de complejidad y las proyecciones están en `RENDIMIENTO.md`.
