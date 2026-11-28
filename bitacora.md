@@ -354,5 +354,47 @@ En las agrupaciones, `c` representa el número de ciudades distintas, `p` el de 
 
 `RENDIMIENTO.md` clasifica las funciones del motor en tiempo y espacio y justifica cada clase según sus recorridos, arreglos intermedios, diccionarios y ciclos anidados. Las mediciones de las funciones de negocio se hicieron con 10.000 ventas generadas; las proyecciones a un millón escalan las medianas de tres ejecuciones según su complejidad.
 
-El mayor riesgo es `clientesRecurrentes`, con una proyección cercana a 200,58 minutos para un millón de ventas. El plan propone guardar clientes vistos y recurrentes en `Set` para evitar volver a comparar todas las ventas; esa optimización queda para la sesión siguiente.
+El mayor riesgo es `clientesRecurrentes`, con una proyección cercana a 200,58 minutos para un millón de ventas. En el MiniReto 9 se implementan alternativas con `Set` y `Map` para evitar volver a comparar todas las ventas.
+
+### MiniReto 9 — Clientes recurrentes en tiempo lineal
+
+#### Método de resolución
+
+1. **Entender:** la entrada es un arreglo de ventas; la salida es una lista sin duplicados con los códigos de clientes que aparecen más de una vez. El orden puede variar. La solución debe procesar 100.000 ventas en menos de un segundo.
+2. **Ejemplos y casos borde:** la muestra del Día 1 debe devolver C01, C02 y C03. Un arreglo vacío devuelve `[]`; un único cliente sin repetición no aparece; varias compras del mismo cliente deben incluirlo una sola vez.
+3. **Fuerza bruta:** `clientesRecurrentes` compara cada venta con las posteriores. Hace `n(n − 1) / 2` comparaciones y su tiempo es `O(n²)`.
+4. **Optimizar:** almacenar los clientes vistos permite responder búsquedas en tiempo constante promedio. La versión con `Set` usa un conjunto de vistos y otro para no repetir los recurrentes. La versión con `Map` cuenta las compras de cada cliente y luego selecciona los que tienen más de una.
+5. **Implementar:** las dos funciones optimizadas están en `src/optimizadas.js`; la función original se conserva en `src/recurrentes.js` como referencia.
+6. **Probar y analizar:** `src/verificar.js` compara los resultados ordenados de las tres versiones con la muestra y con 5.000 ventas generadas. `src/medirRecurrentes.js` registra la mediana de tres ejecuciones con tamaños crecientes.
+
+#### Equivalencia de resultados
+
+La comparación se hace ordenando copias de los resultados, porque la versión original incorpora cada cliente al encontrar su primera pareja, la de `Set` al detectar su segunda compra y la de `Map` al recorrer las claves agrupadas. El orden de salida no cambia el conjunto de clientes recurrentes.
+
+| Datos de entrada | Resultado esperado | Comparación |
+| --- | --- | --- |
+| Muestra del Día 1 (12 ventas) | C01, C02, C03 | Las tres versiones coinciden. |
+| 5.000 ventas generadas | Clientes con más de una compra | Las tres versiones coinciden al comparar resultados ordenados. |
+
+#### Mediciones
+
+Mediana de tres ejecuciones en este equipo; se excluye el tiempo de generación de datos. Los tiempos pueden variar entre ejecuciones y equipos.
+
+| Ventas | Original `O(n²)` | `Set` `O(n)` | `Map` `O(n)` |
+| ---: | ---: | ---: | ---: |
+| 1.000 | 14,559 ms | 0,924 ms | 0,545 ms |
+| 10.000 | 1.320,167 ms | 1,888 ms | 2,014 ms |
+| 100.000 | Omitida por costo cuadrático | 32,356 ms | 25,823 ms |
+
+Con 100.000 ventas, las versiones optimizadas cumplen el objetivo de menos de un segundo en esta medición. No se ejecutó la versión original con ese tamaño porque ya tarda aproximadamente 1,32 segundos con 10.000 ventas y su crecimiento es cuadrático.
+
+#### Complejidad y decisión
+
+| Versión | Tiempo | Memoria adicional | Motivo |
+| --- | --- | --- | --- |
+| `clientesRecurrentes` | `O(n²)` | `O(r)`; peor caso `O(n)` | Compara parejas de ventas y conserva clientes recurrentes. |
+| `clientesRecurrentesSet` | `O(n)` esperado | `O(u + r)`; peor caso `O(n)` | Recorre una vez y almacena clientes vistos y recurrentes. |
+| `clientesRecurrentesMap` | `O(n)` esperado | `O(u + r)`; peor caso `O(n)` | Cuenta por cliente en un `Map` y construye la lista de recurrentes. |
+
+`u` es el número de clientes distintos y `r` el de clientes recurrentes. Las versiones optimizadas usan memoria proporcional a los clientes para evitar el crecimiento cuadrático del tiempo; en promedio, las búsquedas e inserciones de `Set` y `Map` son constantes. Se conservan ambas: `Set` expresa directamente la detección de repetidos y `Map` deja disponible el conteo de compras para análisis posteriores.
 

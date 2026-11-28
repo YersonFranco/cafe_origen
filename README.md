@@ -40,6 +40,8 @@ Para analizar clientes recurrentes y medir su tiempo de ejecución:
 node src/medirRecurrentes.js
 ```
 
+El análisis compara la versión cuadrática de referencia con implementaciones basadas en `Set` y `Map`. La versión original se mide hasta 10.000 ventas por su costo de crecimiento.
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades salieron?
@@ -48,6 +50,7 @@ node src/medirRecurrentes.js
 - ¿Qué tres productos generaron más ingresos?
 - ¿Cómo se comportó un día con ventas y un día sin ventas?
 - ¿Qué clientes realizaron compras más de una vez?
+- ¿Cómo se comparan las estrategias con ciclos, `Set` y `Map` para encontrar clientes recurrentes?
 - ¿Qué memoria adicional requieren las versiones encadenada y de una pasada para consultar una ciudad?
 - ¿Cómo crecen el tiempo y la memoria de las funciones cuando aumenta el historial?
 
@@ -62,6 +65,7 @@ src/
   instrumentadas.js
   medir.js
   medirRecurrentes.js
+  optimizadas.js
   reporte.js
   recurrentes.js
   verificar.js

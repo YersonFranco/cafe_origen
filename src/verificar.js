@@ -1,6 +1,10 @@
 const ventas = require("./datos");
 const analitica = require("./analitica");
 const { clientesRecurrentes } = require("./recurrentes");
+const {
+  clientesRecurrentesSet,
+  clientesRecurrentesMap,
+} = require("./optimizadas");
 const { generarVentas } = require("./generador");
 
 const ciudades = ["Medellín", "Bogotá", "Cali", "Pereira"];
@@ -75,6 +79,32 @@ const totalUnaPasada = analitica.totalCiudadUnaPasada(
   "Medellín",
 );
 
+function clientesOrdenados(clientes) {
+  return [...clientes].sort();
+}
+
+const recurrentesMuestra = [
+  clientesRecurrentes(ventas),
+  clientesRecurrentesSet(ventas),
+  clientesRecurrentesMap(ventas),
+].map(clientesOrdenados);
+
+const ventasPruebaRecurrentes = generarVentas(5000);
+const recurrentesGenerados = [
+  clientesRecurrentes(ventasPruebaRecurrentes),
+  clientesRecurrentesSet(ventasPruebaRecurrentes),
+  clientesRecurrentesMap(ventasPruebaRecurrentes),
+].map(clientesOrdenados);
+const casosBordeRecurrentes = [
+  ["arreglo vacío", [], []],
+  ["un cliente sin repetición", [{ cliente: "C01" }], []],
+  [
+    "un cliente con compras repetidas",
+    [{ cliente: "C01" }, { cliente: "C01" }],
+    ["C01"],
+  ],
+];
+
 const verificacionesAdicionales = [
   [
     "totalPorCiudad",
@@ -93,9 +123,35 @@ const verificacionesAdicionales = [
   ],
   [
     "clientesRecurrentes con la muestra del Día 1",
-    JSON.stringify(clientesRecurrentes(ventas)) ===
-      JSON.stringify(["C01", "C02", "C03"]),
+    JSON.stringify(recurrentesMuestra[0]) ===
+      JSON.stringify(["C01", "C02", "C03"]) &&
+      recurrentesMuestra.every(
+        (resultado) =>
+          JSON.stringify(resultado) === JSON.stringify(recurrentesMuestra[0]),
+      ),
   ],
+  [
+    "tres versiones de clientes recurrentes con 5.000 ventas",
+    recurrentesGenerados.every(
+      (resultado) =>
+        JSON.stringify(resultado) === JSON.stringify(recurrentesGenerados[0]),
+    ),
+  ],
+  ...casosBordeRecurrentes.map(([nombre, entradas, esperado]) => {
+    const resultados = [
+      clientesRecurrentes(entradas),
+      clientesRecurrentesSet(entradas),
+      clientesRecurrentesMap(entradas),
+    ].map(clientesOrdenados);
+    const esperadoOrdenado = JSON.stringify(clientesOrdenados(esperado));
+
+    return [
+      `clientes recurrentes: ${nombre}`,
+      resultados.every(
+        (resultado) => JSON.stringify(resultado) === esperadoOrdenado,
+      ),
+    ];
+  }),
   [
     "totalCiudadCadena y totalCiudadUnaPasada (10.000 ventas)",
     totalCadena === totalUnaPasada,
