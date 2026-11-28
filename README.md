@@ -1,6 +1,6 @@
 # Café Origen — Motor de analítica
 
-Proyecto de Algoritmia 2 que analiza una muestra de ventas de Café Origen mediante ciclos y métodos de arreglos. Calcula indicadores básicos, agrupa ventas por ciudad y producto, genera rankings y documenta el rendimiento del motor.
+Proyecto de Algoritmia 2 que analiza una muestra de ventas de Café Origen mediante ciclos, métodos de arreglos y estructuras `Map` y `Set`. Calcula indicadores, agrupa ventas, identifica combos de regalo y documenta el rendimiento del motor.
 
 ## Requisitos
 
@@ -42,6 +42,12 @@ node src/medirRecurrentes.js
 
 El análisis compara la versión cuadrática de referencia con implementaciones basadas en `Set` y `Map`. La versión original se mide hasta 10.000 ventas por su costo de crecimiento.
 
+Para comparar la fuerza bruta y la ventana deslizante con 100.000 días generados:
+
+```bash
+node src/medirMiniReto11.js
+```
+
 ## Preguntas que responde
 
 - ¿Cuánto se vendió y cuántas unidades salieron?
@@ -50,7 +56,10 @@ El análisis compara la versión cuadrática de referencia con implementaciones 
 - ¿Qué tres productos generaron más ingresos?
 - ¿Cómo se comportó un día con ventas y un día sin ventas?
 - ¿Qué clientes realizaron compras más de una vez?
+- ¿Qué productos forman un combo de regalo para un valor dado?
+- ¿Cuál es el producto más vendido por ciudad y cuál es el primer cliente con una sola compra?
 - ¿Cómo se comparan las estrategias con ciclos, `Set` y `Map` para encontrar clientes recurrentes?
+- ¿Cuál fue la mejor racha de ventas y qué par de precios aprovecha mejor un presupuesto?
 - ¿Qué memoria adicional requieren las versiones encadenada y de una pasada para consultar una ciudad?
 - ¿Cómo crecen el tiempo y la memoria de las funciones cuando aumenta el historial?
 
@@ -59,12 +68,15 @@ El análisis compara la versión cuadrática de referencia con implementaciones 
 ```text
 src/
   analitica.js
+  catalogo.js
   datos.js
+  datosDiarios.js
   explorar.js
   generador.js
   instrumentadas.js
   medir.js
   medirRecurrentes.js
+  medirMiniReto11.js
   optimizadas.js
   reporte.js
   recurrentes.js

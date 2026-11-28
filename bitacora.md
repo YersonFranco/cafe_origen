@@ -398,3 +398,78 @@ Con 100.000 ventas, las versiones optimizadas cumplen el objetivo de menos de un
 
 `u` es el número de clientes distintos y `r` el de clientes recurrentes. Las versiones optimizadas usan memoria proporcional a los clientes para evitar el crecimiento cuadrático del tiempo; en promedio, las búsquedas e inserciones de `Set` y `Map` son constantes. Se conservan ambas: `Set` expresa directamente la detección de repetidos y `Map` deja disponible el conteo de compras para análisis posteriores.
 
+### MiniReto 10 — Combos de regalo y frecuencias
+
+#### Catálogo y combo de regalo
+
+`src/catalogo.js` representa los ocho productos como objetos con las propiedades `producto` y `precio`. `comboRegalo` prueba cada pareja de posiciones una sola vez y sirve como referencia de fuerza bruta. `comboRegaloMap` recorre el catálogo una vez: primero consulta si ya guardó el precio complementario y después registra el producto actual. La consulta previa evita combinar un producto consigo mismo cuando el valor objetivo es el doble de su precio. Solo se aceptan nombres de producto distintos.
+
+Traza manual para el valor de `87.000`:
+
+| Producto actual | Precio | Complemento buscado | Decisión |
+| --- | ---: | ---: | --- |
+| Origen Nariño 250 g | 26.000 | 61.000 | No está; guardar el producto. |
+| Origen Huila 500 g | 42.000 | 45.000 | No está; guardar el producto. |
+| Origen Sierra 500 g | 45.000 | 42.000 | Está guardado; devolver Huila 500 g y Sierra 500 g. |
+
+La búsqueda con `61.000` devuelve Origen Nariño 250 g y Taza de cerámica. Para `10.000`, un catálogo vacío o cuando no existe una pareja, ambas funciones devuelven `null`.
+
+#### Frecuencias y cliente único
+
+`productoEstrellaPorCiudad` normaliza espacios y mayúsculas de las ciudades y cuenta en mapas anidados las apariciones de cada producto. Para este conteo solo se consideran ventas con `cantidad` mayor que cero, pues una fila con cero unidades no representa una compra. Si hay empate, se conserva el producto que apareció primero en el historial. Así, Cali queda con Prensa francesa: empata con Origen Sierra 500 g, pero aparece antes. Los resultados son Medellín → Origen Huila 500 g (2), Bogotá → Origen Nariño 250 g (3), Cali → Prensa francesa (1) y Pereira → Origen Huila 500 g (1).
+
+`primerClienteUnico` hace dos recorridos: primero usa un `Map` para contar compras por cliente; luego vuelve al arreglo en su orden original y devuelve el primer código cuyo conteo es uno. Con la muestra devuelve C04. Si no hay ventas o todos los clientes repiten, devuelve `null`.
+
+#### Complejidad y comprobaciones
+
+| Función | Tiempo esperado | Memoria adicional | Justificación |
+| --- | --- | --- | --- |
+| `comboRegalo` | `O(m²)` | `O(1)` | Revisa todas las parejas del catálogo. |
+| `comboRegaloMap` | `O(m)` | `O(m)` | Recorre el catálogo una vez y guarda precios vistos. Las operaciones de `Map` son constantes en promedio. |
+| `productoEstrellaPorCiudad` | `O(n)` esperado | `O(n)` | Cuenta ventas en mapas de ciudad y producto, y luego elige el máximo de cada grupo. |
+| `primerClienteUnico` | `O(n)` esperado | `O(u)` | Cuenta los `u` clientes distintos en un `Map` y recorre de nuevo las ventas. |
+
+`m` es la cantidad de productos del catálogo, `n` la cantidad de ventas y `u` la cantidad de clientes distintos. La verificación automática confirma el combo de 87.000, el de 61.000, la ausencia de combinación, la regla de productos distintos, las estrellas por ciudad y su desempate, el cliente C04 y los casos de entrada vacía o sin cliente único.
+
+### MiniReto 11 — La mejor racha y el presupuesto exacto
+
+#### Mejor semana
+
+`mejorSemanaBruta(dias, k)` suma desde cero cada bloque de `k` días. `mejorSemana(dias, k)` suma la primera ventana y, al avanzar, añade el día que entra y resta el que sale. Ambas devuelven `{ total, diaInicio }`, con el día de inicio contado desde 1. Si `k` no es un entero positivo o supera la cantidad de días, devuelven `null`. En caso de empate se conserva la primera ventana.
+
+Con los primeros tres bloques de siete días de la muestra, las trazas manuales son:
+
+| Días | Total (miles de pesos) |
+| --- | ---: |
+| 1–7 | 3.230 |
+| 2–8 | 3.210 |
+| 3–9 | 3.090 |
+
+El mejor bloque en los datos adjuntos inicia el día 14 y suma 3.690 (miles de pesos), es decir, $3.690.000. La lista de la imagen contiene 29 valores diarios. La transcripción menciona una mejor semana del día 24 al 30 con $3.670.000, pero ese intervalo no puede comprobarse con la lista adjunta porque falta un valor; al usar exactamente los datos visibles, el máximo obtenido es el de los días 14–20.
+
+#### Par más cercano al presupuesto
+
+`parMasCercano(precios, presupuesto)` ordena una copia numérica de los precios, coloca un puntero en cada extremo y ajusta los punteros según la suma. Devuelve `{ precios: [precioA, precioB], total }` para el par válido más alto o `null` si ningún par cabe. El arreglo recibido conserva su orden.
+
+Traza para el presupuesto de $100.000 con precios ordenados en pesos:
+
+| Precio menor | Precio mayor | Suma | Decisión |
+| ---: | ---: | ---: | --- |
+| 18.000 | 120.000 | 138.000 | Supera el presupuesto; mover el puntero derecho. |
+| 18.000 | 95.000 | 113.000 | Supera el presupuesto; mover el puntero derecho. |
+| 18.000 | 79.000 | 97.000 | Cabe; guardar el par y mover el puntero izquierdo. |
+| 26.000 | 79.000 | 105.000 | Supera el presupuesto; mover el puntero derecho. |
+| 26.000 | 45.000 | 71.000 | Cabe; conservar 97.000 como mejor suma. |
+
+La función devuelve $97.000: Filtros de papel x100 ($18.000) y Origen Huila 1 kg ($79.000). Para $140.000 devuelve $140.000, con Origen Sierra 500 g ($45.000) y Prensa francesa ($95.000). Para $40.000 devuelve `null`, ya que los dos precios menores suman $44.000.
+
+#### Complejidad y mediciones
+
+| Función | Tiempo | Memoria adicional | Justificación |
+| --- | --- | --- | --- |
+| `mejorSemanaBruta(dias, k)` | `O(n × k)`; `O(n)` si `k` es fijo | `O(1)` | Vuelve a sumar cada ventana desde cero. |
+| `mejorSemana(dias, k)` | `O(n)` | `O(1)` | Recorre una vez para sumar la primera ventana y actualizarla. |
+| `parMasCercano(precios, presupuesto)` | `O(p log p)` | `O(p)` | Ordena una copia en `O(p log p)`; el recorrido de dos punteros es `O(p)`. |
+
+`n` representa los días y `p` los precios. Con 100.000 días generados y `k = 7`, la mediana de tres ejecuciones fue 1,597 ms para la fuerza bruta y 0,354 ms para la ventana deslizante. Las dos versiones devolvieron el mismo total y el mismo día inicial. El script `src/medirMiniReto11.js` repite la comparación; los tiempos dependen del equipo y de la ejecución.
+

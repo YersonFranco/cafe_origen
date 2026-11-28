@@ -4,7 +4,16 @@ const { clientesRecurrentes } = require("./recurrentes");
 const {
   clientesRecurrentesSet,
   clientesRecurrentesMap,
+  comboRegalo,
+  comboRegaloMap,
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano,
 } = require("./optimizadas");
+const catalogo = require("./catalogo");
+const { ventasDiariasSeptiembre } = require("./datosDiarios");
 const { generarVentas } = require("./generador");
 
 const ciudades = ["Medellín", "Bogotá", "Cali", "Pereira"];
@@ -104,6 +113,25 @@ const casosBordeRecurrentes = [
     ["C01"],
   ],
 ];
+const comboEsperado = ["Origen Huila 500 g", "Origen Sierra 500 g"];
+const comboMap87000 = comboRegaloMap(catalogo, 87000);
+const comboMap61000 = comboRegaloMap(catalogo, 61000);
+const estrellasEsperadas = {
+  Medellín: { producto: "Origen Huila 500 g", apariciones: 2 },
+  Bogotá: { producto: "Origen Nariño 250 g", apariciones: 3 },
+  Cali: { producto: "Prensa francesa", apariciones: 1 },
+  Pereira: { producto: "Origen Huila 500 g", apariciones: 1 },
+};
+const preciosCatalogo = catalogo.map((producto) => producto.precio);
+const semanaBrutaSeptiembre = mejorSemanaBruta(ventasDiariasSeptiembre, 7);
+const semanaSeptiembre = mejorSemana(ventasDiariasSeptiembre, 7);
+const diasGenerados = Array.from(
+  { length: 100000 },
+  () => Math.floor(Math.random() * 801) + 100,
+);
+const semanaBrutaGenerada = mejorSemanaBruta(diasGenerados, 7);
+const semanaGenerada = mejorSemana(diasGenerados, 7);
+const preciosAntes = JSON.stringify(preciosCatalogo);
 
 const verificacionesAdicionales = [
   [
@@ -152,6 +180,90 @@ const verificacionesAdicionales = [
       ),
     ];
   }),
+  [
+    "combo de regalo de 87.000 (fuerza bruta y Map)",
+    JSON.stringify(comboRegalo(catalogo, 87000)) ===
+      JSON.stringify(comboEsperado) &&
+      JSON.stringify(comboMap87000) === JSON.stringify(comboEsperado),
+  ],
+  [
+    "combo de regalo de 61.000",
+    JSON.stringify(comboRegaloMap(catalogo, 61000)) ===
+      JSON.stringify(["Origen Nariño 250 g", "Taza de cerámica"]),
+  ],
+  [
+    "combo sin solución y catálogo vacío",
+    comboRegaloMap(catalogo, 10000) === null &&
+      comboRegaloMap([], 87000) === null &&
+      comboRegalo([], 87000) === null,
+  ],
+  [
+    "combo de productos distintos",
+    comboRegaloMap(
+      [
+        { producto: "Café A", precio: 30000 },
+        { producto: "Café A", precio: 57000 },
+      ],
+      87000,
+    ) === null,
+  ],
+  [
+    "producto estrella por ciudad y desempate",
+    JSON.stringify(productoEstrellaPorCiudad(ventas)) ===
+      JSON.stringify(estrellasEsperadas),
+  ],
+  [
+    "producto estrella con arreglo vacío",
+    JSON.stringify(productoEstrellaPorCiudad([])) === "{}",
+  ],
+  [
+    "primer cliente de compra única",
+    primerClienteUnico(ventas) === "C04",
+  ],
+  [
+    "sin cliente de compra única o arreglo vacío",
+    primerClienteUnico([]) === null &&
+      primerClienteUnico([
+        { cliente: "C01" },
+        { cliente: "C01" },
+      ]) === null,
+  ],
+  [
+    "mejor semana: fuerza bruta y ventana con septiembre",
+    JSON.stringify(semanaBrutaSeptiembre) === JSON.stringify(semanaSeptiembre) &&
+      JSON.stringify(semanaSeptiembre) ===
+        JSON.stringify({ total: 3690, diaInicio: 14 }),
+  ],
+  [
+    "mejor semana: fuerza bruta y ventana con 100.000 días",
+    JSON.stringify(semanaBrutaGenerada) === JSON.stringify(semanaGenerada),
+  ],
+  [
+    "mejor semana: k inválido o mayor que el arreglo",
+    mejorSemana([], 7) === null &&
+      mejorSemanaBruta([100, 200], 3) === null &&
+      mejorSemana([100, 200], 0) === null,
+  ],
+  [
+    "par más cercano con presupuesto de 100.000",
+    JSON.stringify(parMasCercano(preciosCatalogo, 100000)) ===
+      JSON.stringify({ precios: [18000, 79000], total: 97000 }),
+  ],
+  [
+    "par más cercano con presupuesto de 140.000",
+    JSON.stringify(parMasCercano(preciosCatalogo, 140000)) ===
+      JSON.stringify({ precios: [45000, 95000], total: 140000 }),
+  ],
+  [
+    "par más cercano sin solución o precios insuficientes",
+    parMasCercano(preciosCatalogo, 40000) === null &&
+      parMasCercano([18000], 100000) === null &&
+      parMasCercano([], 100000) === null,
+  ],
+  [
+    "par más cercano conserva el arreglo original",
+    JSON.stringify(preciosCatalogo) === preciosAntes,
+  ],
   [
     "totalCiudadCadena y totalCiudadUnaPasada (10.000 ventas)",
     totalCadena === totalUnaPasada,
