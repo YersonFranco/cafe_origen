@@ -1,10 +1,26 @@
-# Café Origen — Motor de analítica
+# Café Origen — Motor de analítica v1.0
 
-Proyecto de Algoritmia 2 que analiza una muestra de ventas de Café Origen mediante ciclos, métodos de arreglos y estructuras `Map` y `Set`. Calcula indicadores, agrupa ventas, identifica combos de regalo y documenta el rendimiento del motor.
+Motor de analítica de ventas para Café Origen. Integra indicadores de negocio, agrupaciones, rankings, clientes recurrentes, combos y técnicas de recorrido eficientes. El reporte funciona con la muestra del Día 1 o con historiales generados para medir su comportamiento al crecer los datos.
 
-## Requisitos
+## Requisitos e inicio rápido
 
-- Node.js (versión LTS)
+- Node.js LTS. No requiere dependencias externas.
+
+Clona el repositorio y ejecuta el reporte:
+
+```bash
+git clone https://github.com/YersonFranco/cafe_origen.git cafe-origen-analitica
+cd cafe-origen-analitica
+node src/reporte.js
+```
+
+Para generar un historial de 100.000 ventas:
+
+```bash
+node src/reporte.js 100000
+```
+
+El argumento es opcional y debe ser un entero mayor o igual que cero. Si se omite, se utiliza la muestra real de 12 ventas.
 
 ## Explorar los datos
 
@@ -16,13 +32,13 @@ node src/explorar.js
 
 El script muestra la cantidad de registros, el primero y el último, el producto de la venta en el índice 4, las ciudades entre corchetes y la tabla completa.
 
-Para comparar las versiones con ciclos y métodos, validar las agrupaciones y probar los recorridos de 10.000 ventas:
+Para comprobar las funciones, los casos borde, las agrupaciones y la equivalencia de las estrategias:
 
 ```bash
 node src/verificar.js
 ```
 
-Para generar el reporte integrado de negocio:
+Para generar el reporte integrado de negocio con la muestra real:
 
 ```bash
 node src/reporte.js
@@ -46,6 +62,12 @@ Para comparar la fuerza bruta y la ventana deslizante con 100.000 días generado
 
 ```bash
 node src/medirMiniReto11.js
+```
+
+Para medir el proceso completo del reporte con la muestra y con 100.000 ventas:
+
+```bash
+node src/medirReporte.js
 ```
 
 ## Preguntas que responde
@@ -77,6 +99,7 @@ src/
   medir.js
   medirRecurrentes.js
   medirMiniReto11.js
+  medirReporte.js
   optimizadas.js
   reporte.js
   recurrentes.js

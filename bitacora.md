@@ -378,7 +378,7 @@ La comparación se hace ordenando copias de los resultados, porque la versión o
 
 #### Mediciones
 
-Mediana de tres ejecuciones en este equipo; se excluye el tiempo de generación de datos. Los tiempos pueden variar entre ejecuciones y equipos.
+Mediana de tres ejecuciones registrada durante el MiniReto 9; se excluye el tiempo de generación de datos. Los tiempos pueden variar entre ejecuciones y equipos. La comparación de la ejecución final v1.0 se encuentra en `RENDIMIENTO.md`.
 
 | Ventas | Original `O(n²)` | `Set` `O(n)` | `Map` `O(n)` |
 | ---: | ---: | ---: | ---: |
@@ -472,4 +472,31 @@ La función devuelve $97.000: Filtros de papel x100 ($18.000) y Origen Huila 1 k
 | `parMasCercano(precios, presupuesto)` | `O(p log p)` | `O(p)` | Ordena una copia en `O(p log p)`; el recorrido de dos punteros es `O(p)`. |
 
 `n` representa los días y `p` los precios. Con 100.000 días generados y `k = 7`, la mediana de tres ejecuciones fue 1,597 ms para la fuerza bruta y 0,354 ms para la ventana deslizante. Las dos versiones devolvieron el mismo total y el mismo día inicial. El script `src/medirMiniReto11.js` repite la comparación; los tiempos dependen del equipo y de la ejecución.
+
+### MiniReto 12 — Analítica Café Origen v1.0
+
+`src/reporte.js` integra las funciones del motor y muestra en una sola ejecución el resumen general, ventas por ciudad, unidades por producto, top 3 por valor, clientes recurrentes, producto estrella por ciudad, combo de regalo, cliente para cupón, mejor semana y combo corporativo bajo presupuesto. Usa `clientesRecurrentesMap`, `comboRegaloMap`, `productoEstrellaPorCiudad`, `primerClienteUnico`, `mejorSemana` y `parMasCercano`; no ejecuta las versiones cuadráticas de referencia.
+
+Sin argumentos, el reporte utiliza las 12 ventas reales del Día 1. Con un entero opcional, `src/generador.js` construye ese número de ventas, por ejemplo `node src/reporte.js 100000`. Si el día no tiene registros, los indicadores devuelven cero y el reporte lo indica con claridad. Las ciudades se agrupan normalizadas y los cálculos no producen `NaN` ni `undefined`; `src/medirReporte.js` también confirma que cada ciudad aparezca en un solo grupo.
+
+La comparación de rendimiento en `RENDIMIENTO.md` documenta el cambio de la búsqueda cuadrática de clientes a las alternativas lineales con `Set` y `Map`, las mediciones del reporte completo y la proyección a un millón de ventas. En esta ejecución con Node.js v24.22.3, el reporte de 100.000 ventas tardó una mediana de 598,105 ms, incluyendo generación, inicio de Node y salida por consola. La prueba con 12 ventas tardó 215,691 ms.
+
+#### Resumen de construcción de la semana
+
+| MiniReto | Componente construido | Estrategia aplicada |
+| ---: | --- | --- |
+| 1 | Repositorio, arreglo de ventas, exploración y diccionario de datos. | Inspección de registros y documentación de casos borde antes de calcular. |
+| 2 | Indicadores básicos con ciclos. | Contadores, acumuladores, máximo y decisiones explícitas para entradas vacías. |
+| 3 | Agrupaciones y ranking con métodos de arreglos. | `map`, `filter`, `reduce` y ordenamiento; comprobación frente a los ciclos. |
+| 4 | Primer reporte por consola (v0.1). | Integración y depuración de ciudades duplicadas y promedio sin ventas. |
+| 5 | Generador de datos y contadores de operaciones. | Predicción de crecimiento y medición a distintos tamaños. |
+| 6 | Diagnóstico de clientes recurrentes. | Fuerza bruta, ciclos anidados, trazas y proyección cuadrática. |
+| 7 | Comparación de memoria en consultas por ciudad. | Cadena de métodos frente a recorrido de una pasada. |
+| 8 | Informe v0.2 de rendimiento. | Clasificación temporal y espacial, evidencia, riesgos y plan de optimización. |
+| 9 | Clientes recurrentes con `Set` y `Map`. | Eliminar búsquedas repetidas y comparar resultados equivalentes. |
+| 10 | Combos de regalo, frecuencias por ciudad y cliente de compra única. | Complemento con `Map`, conteo de frecuencias y recorridos ordenados. |
+| 11 | Mejor semana y par de precios cercano al presupuesto. | Ventana deslizante y dos punteros sobre una copia ordenada. |
+| 12 | Reporte integrado v1.0, README y rendimiento actualizado. | Componer las versiones optimizadas, medir el producto completo y documentar cómo ejecutarlo. |
+
+El método aplicado en los retos de optimización fue entender entradas, salidas y restricciones; resolver ejemplos y casos borde; definir una versión directa; identificar el trabajo repetido; optimizar; y verificar tanto los resultados como las complejidades. El lanzamiento queda listo para revisión y commit de versión v1.0.
 
